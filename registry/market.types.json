@@ -1,0 +1,67 @@
+{
+  "version": "0.1.0",
+  "note": "planetar-market canonical types (P0-P1). market:Listing + market:Publisher are implemented; market:AccessGrant + market:UsageReceipt are declared for the full model but land in P2-P3 (delivery/metering). Mirrors the planetar-registry / planetar-ontology type-definition style; extends the same core:* kernel.",
+  "namespaces": [
+    { "name": "market", "id": 32, "owner": "zax-analytics", "trust": "institutional" }
+  ],
+  "objectTypes": {
+    "market:Listing": {
+      "extends": "core:CanonicalEntity",
+      "identifierFields": ["slug"],
+      "topicPrefixes": ["market.listing"],
+      "fields": [
+        { "name": "slug", "type": "string", "doc": "human-readable identifier" },
+        { "name": "title", "type": "string", "required": true },
+        { "name": "description", "type": "string" },
+        { "name": "publisherId", "type": "ref:market:Publisher", "required": true },
+        { "name": "publisherName", "type": "string", "required": true },
+        { "name": "kind", "type": "string", "enum": ["dataset", "stream"], "required": true },
+        { "name": "vertical", "type": "string", "doc": "e.g. maritime, geo, finance" },
+        { "name": "schemaRef", "type": "string", "doc": "registry type the data conforms to" },
+        { "name": "accessMode", "type": "string", "enum": ["brokered-link", "metered-gateway"], "doc": "default brokered-link (purest index-not-host)" },
+        { "name": "endpoint", "type": "string", "required": true, "doc": "publisher delivery URL or bus topic — NOT stored bytes" },
+        { "name": "sampleRef", "type": "string", "doc": "free sample / schema preview" },
+        { "name": "pricing", "type": "object", "doc": "{ model, amount?, currency?, unit? }" },
+        { "name": "license", "type": "string", "doc": "declared license id (see odrl.ts LICENSES)" },
+        { "name": "odrl", "type": "object", "doc": "machine-readable W3C ODRL policy" },
+        { "name": "provenance", "type": "object", "doc": "verifiable provenance manifest incl. rights attestation" },
+        { "name": "status", "type": "string", "enum": ["listed", "suspended", "taken-down"] }
+      ]
+    },
+    "market:Publisher": {
+      "extends": "core:CanonicalEntity",
+      "identifierFields": ["publisherId"],
+      "topicPrefixes": ["market.publisher"],
+      "fields": [
+        { "name": "publisherId", "type": "string", "required": true },
+        { "name": "name", "type": "string", "required": true },
+        { "name": "firstParty", "type": "boolean", "doc": "true = Zax's own data product; segregated from the third-party intermediary role (DESIGN.md §1)" }
+      ]
+    },
+    "market:AccessGrant": {
+      "extends": "core:CanonicalEntity",
+      "identifierFields": ["grantId"],
+      "topicPrefixes": ["market.grant"],
+      "note": "P2 — issued on purchase; a scoped capability, not the data."
+    },
+    "market:UsageReceipt": {
+      "extends": "core:Event",
+      "identifierFields": ["receiptId"],
+      "topicPrefixes": ["market.usage"],
+      "note": "P3 — one per access event; the gargoyle/CIC per-access heartbeat, written to the WAL."
+    }
+  },
+  "actionTypes": {
+    "market:publishListing": {
+      "description": "Publish a data listing. Runs structural validation + the legal eligibility gate (rights attestation + prohibited-source check), maps the declared license to an ODRL policy, assembles the provenance manifest, and writes the listing.",
+      "actor": "publisherName",
+      "event": "market.listing.published"
+    },
+    "market:takedownListing": {
+      "description": "Notice-and-takedown: set a listing's status to taken-down. Defeats the contributory-liability 'failure to act' prong (RESEARCH-LEGAL.md / RESEARCH-SCRAPING.md).",
+      "target": "id",
+      "actor": "actor",
+      "event": "market.listing.takedown"
+    }
+  }
+}
