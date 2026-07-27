@@ -1,9 +1,9 @@
 {
   "name": "planetar-market",
   "version": "0.1.0",
-  "description": "planetar-market — provenance-native, index-not-host data marketplace (P0-P1: catalog + publish)",
+  "description": "planetar-market \u2014 provenance-native, index-not-host data marketplace (P0-P1: catalog + publish)",
   "type": "module",
-  "license": "AGPL-3.0-or-later",
+  "license": "GPL-3.0-or-later",
   "engines": {
     "node": ">=22.18"
   },
